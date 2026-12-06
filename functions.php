@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.65' );
+define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.66' );
 
 /**
  * Whether Superfunky Pro is active and licensed.
