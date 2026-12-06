@@ -60,14 +60,17 @@ function funkycommerce_available_language_slugs() {
 /**
  * Resolve an author's public biography for a storefront language.
  *
- * Polylang string translations are used when available. The filter lets other
- * multilingual providers supply the same value without changing the API.
+ * Prefer per-language user meta, then fall back to Polylang string translations.
+ * The filter lets other providers supply the same value without changing the API.
  */
 function funkycommerce_localized_author_description( $user_id, $language = '' ) {
 	$language    = funkycommerce_normalize_content_language( $language );
-	$description = trim( (string) get_the_author_meta( 'description', (int) $user_id ) );
-	if ( '' !== $description && function_exists( 'pll_translate_string' ) ) {
-		$description = (string) pll_translate_string( $description, $language );
+	$description = trim( (string) get_user_meta( (int) $user_id, 'description_' . $language, true ) );
+	if ( '' === $description ) {
+		$description = trim( (string) get_the_author_meta( 'description', (int) $user_id ) );
+		if ( '' !== $description && function_exists( 'pll_translate_string' ) ) {
+			$description = (string) pll_translate_string( $description, $language );
+		}
 	}
 
 	return trim( (string) apply_filters( 'funkycommerce_localized_author_description', $description, (int) $user_id, $language ) );
