@@ -696,6 +696,8 @@ function funkycommerce_control_center_sections() {
 				'ai_ranking_signals'    => array( 'label' => __( 'ai-ranking-signals.txt content', 'funkycommerce-headless' ), 'type' => 'code', 'tier' => 'pro' ),
 				'ai_faq_enabled'        => array( 'label' => __( 'AI conversational FAQ', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
 				'ai_faq_json'           => array( 'label' => __( 'ai-conversational-faq.json content', 'funkycommerce-headless' ), 'type' => 'json', 'tier' => 'pro', 'default' => '[]' ),
+				'ai_catalog_enabled'    => array( 'label' => __( 'AI catalog', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
+				'ai_catalog_json'       => array( 'label' => __( 'ai-catalog.json content', 'funkycommerce-headless' ), 'type' => 'json', 'tier' => 'pro', 'default' => '{}' ),
 				'ai_defense_enabled'    => array( 'label' => __( 'AI hallucination defence', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
 				'ai_defense_txt'        => array( 'label' => __( 'ai-hallucination-defense.txt content', 'funkycommerce-headless' ), 'type' => 'code', 'tier' => 'pro' ),
 				'apple_merchant_file'   => array( 'label' => __( 'Apple Pay domain association file', 'funkycommerce-headless' ), 'type' => 'code', 'tier' => 'pro', 'sanitize' => 'raw', 'description' => __( 'Paste the complete apple-developer-merchantid-domain-association file downloaded for the storefront domain. Do not enter only the Merchant ID.', 'funkycommerce-headless' ) ),

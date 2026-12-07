@@ -38,6 +38,11 @@ netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( $valid_
 netlify_test_assert( '' !== funkycommerce_validate_netlify_file_setting( 'old /new 301', 'netlify_redirects' ), 'Redirect source must begin with a slash.' );
 netlify_test_assert( '' !== funkycommerce_validate_netlify_file_setting( "/old /new 9999", 'netlify_redirects' ), 'Invalid redirect status should fail.' );
 netlify_test_assert( '' !== funkycommerce_validate_netlify_file_setting( "/old /new 301\rbroken", 'netlify_redirects' ), 'Bare carriage returns should fail.' );
+netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( "https://example.com/*  https://www.example.com/:splat  301!", 'netlify_redirects' ), 'Absolute-URL redirect sources should pass.' );
+netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( "/store id=:id /shop/:id 301", 'netlify_redirects' ), 'Query-parameter redirects should pass.' );
+netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( "/api/* /.netlify/functions/:splat 200", 'netlify_redirects' ), 'Rewrite rules should pass.' );
+netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( "/old /new", 'netlify_redirects' ), 'Redirects without a status should pass.' );
+netlify_test_assert( '' !== funkycommerce_validate_netlify_file_setting( "/old", 'netlify_redirects' ), 'A destination is required.' );
 netlify_test_assert( '' === funkycommerce_validate_netlify_file_setting( "/*\n  X-Frame-Options: SAMEORIGIN", 'netlify_headers' ), 'Valid raw headers should pass.' );
 netlify_test_assert( '' !== funkycommerce_validate_netlify_file_setting( "  X-Frame-Options: DENY", 'netlify_headers' ), 'A header requires a preceding path.' );
 
@@ -56,6 +61,8 @@ netlify_test_assert(
 	'Invalid redirect text should preserve the previous setting.'
 );
 netlify_test_assert( 1 === count( $netlify_test_errors ), 'Invalid redirect text should produce a visible settings error.' );
+
+netlify_test_assert( false !== strpos( file_get_contents( dirname( __DIR__ ) . '/inc/control-center.php' ), "set_transient( 'funkycommerce_rejected_'" ), 'Rejected text must be kept for correction.' );
 
 $schema = file_get_contents( dirname( __DIR__ ) . '/inc/control-center-schema.php' );
 $graphql = file_get_contents( dirname( __DIR__ ) . '/inc/build-webhooks.php' );
