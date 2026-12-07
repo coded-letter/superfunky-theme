@@ -57,6 +57,8 @@ function funkycommerce_static_generation_config() {
 		'aiRankingSignals'       => (string) ( $settings['ai_ranking_signals'] ?? '' ),
 		'aiFaqEnabled'           => 'yes' === ( $settings['ai_faq_enabled'] ?? 'no' ),
 		'aiFaqJson'              => (string) ( $settings['ai_faq_json'] ?? '[]' ),
+		'aiCatalogEnabled'       => 'yes' === ( $settings['ai_catalog_enabled'] ?? 'no' ),
+		'aiCatalogJson'          => (string) ( $settings['ai_catalog_json'] ?? '{}' ),
 		'aiDefenseEnabled'       => 'yes' === ( $settings['ai_defense_enabled'] ?? 'no' ),
 		'aiDefenseTxt'           => (string) ( $settings['ai_defense_txt'] ?? '' ),
 		'appleMerchantFile'      => (string) ( $settings['apple_merchant_file'] ?? '' ),

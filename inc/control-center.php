@@ -449,6 +449,9 @@ function funkycommerce_sanitize_control_field( $key, $field, $value, $previous )
 					$reason
 				)
 			);
+			if ( function_exists( 'set_transient' ) && function_exists( 'get_current_user_id' ) ) {
+				set_transient( 'funkycommerce_rejected_' . $field['sanitize'] . '_' . get_current_user_id(), $raw, 300 );
+			}
 			return $previous;
 		}
 		return $raw;
@@ -502,13 +505,25 @@ function funkycommerce_validate_netlify_file_setting( $contents, $kind ) {
 
 		if ( 'netlify_redirects' === $kind ) {
 			$parts = preg_split( '/\s+/', trim( $line ) );
-			if ( count( $parts ) < 2 || ! str_starts_with( $parts[0], '/' ) || preg_match( '/[\r\n]/', $line ) ) {
+			$is_location = static function ( $token ) {
+				return str_starts_with( $token, '/' ) || (bool) preg_match( '#^https?://\S+$#i', $token );
+			};
+			if ( count( $parts ) < 2 || ! $is_location( $parts[0] ) ) {
 				return sprintf( __( 'Line %d must contain a source path and destination.', 'funkycommerce-headless' ), $line_number + 1 );
 			}
-			if ( isset( $parts[2] ) && ! preg_match( '/^[2-5][0-9]{2}!?(?:$)/', $parts[2] ) ) {
+			$rest = array_slice( $parts, 1 );
+			// Optional query-parameter matchers precede the destination.
+			while ( count( $rest ) > 1 && preg_match( '/^[A-Za-z0-9_.-]+=:?[^\s]+$/', $rest[0] ) && ! $is_location( $rest[0] ) ) {
+				array_shift( $rest );
+			}
+			$destination = array_shift( $rest );
+			if ( null === $destination || ! $is_location( $destination ) ) {
+				return sprintf( __( 'Line %d must contain a source path and destination.', 'funkycommerce-headless' ), $line_number + 1 );
+			}
+			if ( isset( $rest[0] ) && ! preg_match( '/^[1-5][0-9]{2}!?$/', $rest[0] ) ) {
 				return sprintf( __( 'Line %d has an invalid redirect status.', 'funkycommerce-headless' ), $line_number + 1 );
 			}
-			foreach ( array_slice( $parts, 3 ) as $option ) {
+			foreach ( array_slice( $rest, 1 ) as $option ) {
 				if ( ! preg_match( '/^[A-Za-z][A-Za-z0-9_-]*=[A-Za-z0-9_.*,:-]+$/', $option ) ) {
 					return sprintf( __( 'Line %d has an invalid redirect option.', 'funkycommerce-headless' ), $line_number + 1 );
 				}
@@ -522,7 +537,8 @@ function funkycommerce_validate_netlify_file_setting( $contents, $kind ) {
 			}
 			continue;
 		}
-		if ( ! str_starts_with( trim( $line ), '/' ) || preg_match( '/\s/', trim( $line ) ) ) {
+		$header_path = trim( $line );
+		if ( ! ( str_starts_with( $header_path, '/' ) || preg_match( '#^https?://#i', $header_path ) ) || preg_match( '/\s/', $header_path ) ) {
 			return sprintf( __( 'Line %d must be a path beginning with /.', 'funkycommerce-headless' ), $line_number + 1 );
 		}
 		$has_header_path = true;
@@ -1138,6 +1154,8 @@ function funkycommerce_control_field_is_live( $key ) {
 		'ai_ranking_signals',
 		'ai_faq_enabled',
 		'ai_faq_json',
+		'ai_catalog_enabled',
+		'ai_catalog_json',
 		'forms_honeypot',
 		'forms_akismet',
 		'forms_notification_email',
@@ -1247,6 +1265,15 @@ function funkycommerce_render_control_field( $key, $field, $value ) {
 	$description = $field['description'] ?? '';
 	$tier        = funkycommerce_field_tier( $key, $field );
 	$locked      = 'pro' === $tier && ! funkycommerce_is_pro();
+	if ( ! empty( $field['sanitize'] ) && in_array( $field['sanitize'], array( 'netlify_redirects', 'netlify_headers' ), true ) && function_exists( 'get_transient' ) ) {
+		// Show text rejected by validation so editors can correct it instead of retyping it.
+		$rejected_key = 'funkycommerce_rejected_' . $field['sanitize'] . '_' . get_current_user_id();
+		$rejected     = get_transient( $rejected_key );
+		if ( is_string( $rejected ) ) {
+			$value = $rejected;
+			delete_transient( $rejected_key );
+		}
+	}
 	?>
 	<div class="fc-field fc-field-<?php echo esc_attr( $type ); ?><?php echo $locked ? ' fc-field-locked' : ''; ?>"<?php if ( $locked ) : ?> title="<?php esc_attr_e( 'Requires Superfunky Pro', 'funkycommerce-headless' ); ?>"<?php endif; ?>>
 		<div class="fc-field-label">
