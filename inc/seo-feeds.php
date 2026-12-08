@@ -73,12 +73,12 @@ add_action( 'template_redirect', 'funkycommerce_redirect_legacy_product_feed', -
 function funkycommerce_flush_feed_routes() {
 	funkycommerce_register_feed_routes();
 	flush_rewrite_rules();
-	update_option( 'funkycommerce_feed_routes_version', 3, false );
+	update_option( 'funkycommerce_feed_routes_version', 4, false );
 }
 add_action( 'after_switch_theme', 'funkycommerce_flush_feed_routes' );
 
 function funkycommerce_maybe_flush_feed_routes() {
-	if ( 3 === (int) get_option( 'funkycommerce_feed_routes_version', 0 ) ) {
+	if ( 4 === (int) get_option( 'funkycommerce_feed_routes_version', 0 ) ) {
 		return;
 	}
 	funkycommerce_flush_feed_routes();
@@ -101,6 +101,7 @@ function funkycommerce_seo_documents() {
 		'ai-ranking-signals.txt'     => array( 'enabled' => 'ai_ranking_enabled', 'value' => 'ai_ranking_signals', 'type' => 'text/plain; charset=UTF-8' ),
 		'ai-conversational-faq.json' => array( 'enabled' => 'ai_faq_enabled', 'value' => 'ai_faq_json', 'type' => 'application/json; charset=UTF-8' ),
 		'ai-catalog.json'            => array( 'enabled' => 'ai_catalog_enabled', 'value' => 'ai_catalog_json', 'type' => 'application/json; charset=UTF-8' ),
+		'.well-known/ard.json'       => array( 'enabled' => 'ard_enabled', 'value' => 'ard_json', 'type' => 'application/json; charset=UTF-8' ),
 	);
 }
 

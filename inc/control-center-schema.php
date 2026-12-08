@@ -698,6 +698,8 @@ function funkycommerce_control_center_sections() {
 				'ai_faq_json'           => array( 'label' => __( 'ai-conversational-faq.json content', 'funkycommerce-headless' ), 'type' => 'json', 'tier' => 'pro', 'default' => '[]' ),
 				'ai_catalog_enabled'    => array( 'label' => __( 'AI catalog', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
 				'ai_catalog_json'       => array( 'label' => __( 'ai-catalog.json content', 'funkycommerce-headless' ), 'type' => 'json', 'tier' => 'pro', 'default' => '{}' ),
+				'ard_enabled'           => array( 'label' => __( 'Agentic Resource Discovery manifest', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
+				'ard_json'              => array( 'label' => __( 'ard.json content', 'funkycommerce-headless' ), 'type' => 'json', 'tier' => 'pro', 'default' => '{"entries":[]}', 'description' => __( 'Published at /.well-known/ard.json. Provide an ARD manifest with an entries array; see the Agentic Resource Discovery specification.', 'funkycommerce-headless' ) ),
 				'ai_defense_enabled'    => array( 'label' => __( 'AI hallucination defence', 'funkycommerce-headless' ), 'type' => 'toggle', 'tier' => 'pro', 'default' => 'no' ),
 				'ai_defense_txt'        => array( 'label' => __( 'ai-hallucination-defense.txt content', 'funkycommerce-headless' ), 'type' => 'code', 'tier' => 'pro' ),
 				'apple_merchant_file'   => array( 'label' => __( 'Apple Pay domain association file', 'funkycommerce-headless' ), 'type' => 'code', 'tier' => 'pro', 'sanitize' => 'raw', 'description' => __( 'Paste the complete apple-developer-merchantid-domain-association file downloaded for the storefront domain. Do not enter only the Merchant ID.', 'funkycommerce-headless' ) ),
