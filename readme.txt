@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.67
+Stable tag: 1.2.68
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,10 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.68 ==
+
+* Adds an optional Agentic Resource Discovery manifest at `/.well-known/ard.json`.
 
 == 1.2.67 ==
 
@@ -662,6 +666,10 @@ Enabled `llms.txt`, `llms-full.txt`, brand voice, product JSON-LD, ranking signa
 conversational FAQ settings are published as real root documents. The storefront build
 mirrors these optional files plus robots.txt, all sitemap pages, RSS, Atom, and merchant
 feeds into static output whenever `VITE_GRAPHQL_ENDPOINT` is configured.
+The Pro ARD manifest control publishes `/.well-known/ard.json` on WordPress and in the
+storefront build when enabled. Supply a JSON object with an `entries` array according to
+https://agenticresourcediscovery.org/spec/; the control checks the container shape but
+does not validate entry conformance or establish cryptographic trust.
 The Apple Pay field accepts the complete domain-association document, not only a
 Merchant ID, and the storefront publishes it unchanged at the required well-known path.
 

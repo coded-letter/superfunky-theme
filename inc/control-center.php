@@ -352,6 +352,17 @@ function funkycommerce_sanitize_control_field( $key, $field, $value, $previous )
 			);
 			return $previous;
 		}
+		if ( 'ard_json' === $key ) {
+			$manifest = json_decode( $value );
+			if ( ! is_object( $manifest ) || ! isset( $manifest->entries ) || ! is_array( $manifest->entries ) ) {
+				add_settings_error(
+					'funkycommerce_control_center',
+					'invalid_ard_manifest',
+					__( 'The ARD manifest was not saved: it must be a JSON object with an entries array.', 'funkycommerce-headless' )
+				);
+				return $previous;
+			}
+		}
 		return $value;
 	}
 
@@ -1156,6 +1167,8 @@ function funkycommerce_control_field_is_live( $key ) {
 		'ai_faq_json',
 		'ai_catalog_enabled',
 		'ai_catalog_json',
+		'ard_enabled',
+		'ard_json',
 		'forms_honeypot',
 		'forms_akismet',
 		'forms_notification_email',
