@@ -26,6 +26,79 @@ function funkycommerce_security_enabled( $key, $default = 'no' ) {
 	return 'yes' === ( $settings[ $key ] ?? $default );
 }
 
+function funkycommerce_security_media_upload_limit_bytes() {
+	$settings = funkycommerce_security_settings();
+	$limit    = (int) ( $settings['security_media_upload_limit_kb'] ?? 0 );
+	return $limit > 0 && $limit <= 1000000 ? $limit * 1000 : 0;
+}
+
+function funkycommerce_security_is_media_admin_request() {
+	global $pagenow;
+	if ( 'admin-ajax.php' === ( $pagenow ?? '' ) ) {
+		return isset( $_REQUEST['action'] ) && 'upload-attachment' === wp_unslash( $_REQUEST['action'] );
+	}
+	return in_array( $pagenow ?? '', array( 'async-upload.php', 'media-upload.php', 'media-new.php', 'upload.php', 'post.php', 'post-new.php' ), true );
+}
+
+function funkycommerce_security_media_size_limit( $size ) {
+	if ( ! funkycommerce_security_is_media_admin_request() ) {
+		return $size;
+	}
+	$limit = funkycommerce_security_media_upload_limit_bytes();
+	return $limit > 0 ? min( $size, $limit ) : $size;
+}
+add_filter( 'upload_size_limit', 'funkycommerce_security_media_size_limit' );
+
+function funkycommerce_security_media_upload_prefilter( $file ) {
+	if ( ! empty( $file['error'] ) ) {
+		return $file;
+	}
+	$limit = funkycommerce_security_media_upload_limit_bytes();
+	if ( $limit <= 0 ) {
+		return $file;
+	}
+	$size = isset( $file['size'] ) && is_numeric( $file['size'] ) ? (float) $file['size'] : null;
+	if ( ! empty( $file['tmp_name'] ) && is_file( $file['tmp_name'] ) ) {
+		$actual_size = filesize( $file['tmp_name'] );
+		if ( false !== $actual_size ) {
+			$size = max( $size ?? 0, $actual_size );
+		}
+	}
+	if ( null === $size ) {
+		$file['error'] = __( 'The media upload size could not be determined.', 'funkycommerce-headless' );
+	} elseif ( $size > $limit ) {
+		$file['error'] = sprintf(
+			/* translators: %d: maximum file size in KB. */
+			__( 'This file exceeds the maximum media upload size of %d KB.', 'funkycommerce-headless' ),
+			(int) ( $limit / 1000 )
+		);
+	}
+	return $file;
+}
+
+function funkycommerce_security_media_admin_upload_prefilter( $file ) {
+	return funkycommerce_security_is_media_admin_request() ? funkycommerce_security_media_upload_prefilter( $file ) : $file;
+}
+add_filter( 'wp_handle_upload_prefilter', 'funkycommerce_security_media_admin_upload_prefilter', 5 );
+
+function funkycommerce_security_media_rest_before_callbacks( $response, $handler, $request ) {
+	if ( 'POST' === $request->get_method() && '/wp/v2/media' === rtrim( $request->get_route(), '/' ) ) {
+		add_filter( 'wp_handle_upload_prefilter', 'funkycommerce_security_media_upload_prefilter', 5 );
+		add_filter( 'wp_handle_sideload_prefilter', 'funkycommerce_security_media_upload_prefilter', 5 );
+	}
+	return $response;
+}
+add_filter( 'rest_request_before_callbacks', 'funkycommerce_security_media_rest_before_callbacks', 10, 3 );
+
+function funkycommerce_security_media_rest_after_callbacks( $response, $handler, $request ) {
+	if ( 'POST' === $request->get_method() && '/wp/v2/media' === rtrim( $request->get_route(), '/' ) ) {
+		remove_filter( 'wp_handle_upload_prefilter', 'funkycommerce_security_media_upload_prefilter', 5 );
+		remove_filter( 'wp_handle_sideload_prefilter', 'funkycommerce_security_media_upload_prefilter', 5 );
+	}
+	return $response;
+}
+add_filter( 'rest_request_after_callbacks', 'funkycommerce_security_media_rest_after_callbacks', 10, 3 );
+
 /**
  * Allow SVG media only when the sanitizer-backed control is enabled.
  */
@@ -117,7 +190,7 @@ function funkycommerce_security_sanitize_svg( $path ) {
 }
 
 function funkycommerce_security_svg_upload_prefilter( $file ) {
-	if ( ! funkycommerce_security_enabled( 'svg_upload_enabled' ) ) {
+	if ( ! empty( $file['error'] ) || ! funkycommerce_security_enabled( 'svg_upload_enabled' ) ) {
 		return $file;
 	}
 
