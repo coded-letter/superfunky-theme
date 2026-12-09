@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.68
+Stable tag: 1.2.69
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,10 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.69 ==
+
+* Adds an optional per-file size limit for Media Library uploads.
 
 == 1.2.68 ==
 
@@ -704,6 +708,7 @@ WordPress-native protections. Administrators can control:
 * WordPress version disclosure, generic login errors, XML-RPC, self-pingbacks, and
   legacy wp_head discovery links.
 * Theme/plugin editor and modification locks.
+* An optional per-file Media Library upload size limit, in KB (1 KB = 1,000 bytes).
 * Anonymous numeric-author enumeration and public core REST user/theme discovery.
 * Baseline response headers, HSTS, CSP, and an allowlisted additional-header map.
 * HTTPS redirects, configured bot identifiers, and suspicious traversal/query patterns.
@@ -718,6 +723,11 @@ forcing, bot and query filtering, the custom login path, file-modification locki
 uploads .htaccess changes. Upload rules use a removable FunkyCommerce marker and are
 removed when the theme is switched. Nginx and other web servers require equivalent
 server-level upload rules.
+
+The Media Library limit defaults to 0 (disabled) and applies to new files uploaded through
+the WordPress media/editor interfaces or the core REST media endpoint, not existing
+attachments, plugin/theme uploads, or third-party import mechanisms. Hosting and PHP
+upload limits may be lower than the configured value.
 
 The custom native login controls do not replace the separate headless authentication
 plugin. Reserved WordPress routes cannot be saved as the login slug.

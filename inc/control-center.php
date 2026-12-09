@@ -314,6 +314,18 @@ function funkycommerce_sanitize_control_field( $key, $field, $value, $previous )
 	}
 
 	if ( 'number' === $type ) {
+		if ( 'security_media_upload_limit_kb' === $key ) {
+			$submitted = trim( (string) $value );
+			if ( ! preg_match( '/^(?:0|[1-9][0-9]{0,6})$/', $submitted ) || (int) $submitted > 1000000 ) {
+				add_settings_error(
+					'funkycommerce_control_center',
+					'invalid_media_upload_limit',
+					__( 'The media upload limit was not saved: enter a whole number between 0 and 1,000,000 KB.', 'funkycommerce-headless' )
+				);
+				return $previous;
+			}
+			return $submitted;
+		}
 		$number = (float) $value;
 		$number = isset( $field['min'] ) ? max( (float) $field['min'], $number ) : $number;
 		$number = isset( $field['max'] ) ? min( (float) $field['max'], $number ) : $number;
@@ -1180,6 +1192,7 @@ function funkycommerce_control_field_is_live( $key ) {
 		'security_remove_head_links',
 		'security_disallow_file_edit',
 		'security_disallow_file_mods',
+		'security_media_upload_limit_kb',
 		'security_protect_uploads',
 		'security_disable_upload_listing',
 		'security_block_author_queries',
