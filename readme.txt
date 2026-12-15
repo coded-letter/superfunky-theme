@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.69
+Stable tag: 1.2.71
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,12 @@ non-render-blocking stylesheet. They activate on window load or after two second
 with a no-JavaScript stylesheet fallback. Rebuild the storefront after saving to
 publish static pages. Older storefronts apply all CSS immediately.
 
+In native WordPress mode, both Control Center CSS fields also apply to the native
+frontend and its previews without a storefront rebuild. Critical CSS is printed after
+WordPress global styles and Additional CSS. Deferred CSS activates on window load or
+after two seconds, with a no-JavaScript fallback. If a Content Security Policy is
+enabled, it must permit the inline styles and deferred-style activation script.
+
 == Stripe BLIK payments ==
 
 BLIK is provided by WooCommerce Stripe, not registered as a separate theme-owned
@@ -55,6 +61,16 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.71 ==
+
+* Keeps native classic-menu styles intact and reproducible in packaged builds.
+
+== 1.2.70 ==
+
+* Applies critical and deferred custom CSS in native mode and supports full-width content layouts.
+* Renders assigned classic header, mobile and footer menus in native mode, retaining the existing navigation when no menu is assigned.
+* Executes permitted Custom HTML scripts in authorized backend previews and removes the default native front-page banner.
 
 == 1.2.69 ==
 
@@ -570,6 +586,14 @@ query, including explicit `?lang=en` and `?lang=pl` preview links.
 
 == Native frontend theme ==
 
+Native page, post, front-page, and community-post templates allow blocks marked
+Full width to reach the full content area while ordinary and Wide width blocks retain
+the Site Editor's configured content and wide sizes. The `fullwidth="true"` option
+on supported hero and slider shortcodes uses WordPress full-width alignment.
+Customized Site Editor templates take precedence over the theme's bundled templates;
+existing custom templates may need the same alignment changes. Full-width blocks
+nested inside a deliberately constrained block remain subject to that parent.
+
 The theme owns a dedicated build pipeline for its native, non-headless rendering path
 (template HTML/PHP, template parts, and frontend assets) that is entirely independent of
 the Control Center's PHP contracts:
@@ -598,11 +622,12 @@ the Control Center's PHP contracts:
   before the localized settings load. The compiled `assets/dist/theme.css` file is
   registered directly with `add_editor_style()`, giving the block editor canvas and the
   public front end visual parity without a relative `style.css` import.
-* The header's primary navigation uses a `core/navigation` block with no `ref`, relying
-  on WordPress's classic-menu-fallback (a "Header Menu" location menu is promoted to a
-  `wp_navigation` post on first render). The footer's link columns are static, editable
-  block content instead, to avoid ambiguity between the header/footer/mobile classic
-  menu locations resolving to the same fallback menu.
+* The bundled native header and footer render the assigned classic Header, Mobile,
+  and Footer menus. Mobile and footer fall back to the Header menu if unassigned.
+  Menu descriptions, CSS classes, link relationships, new-tab safety, nested menus,
+  `expanded`/`open`/`is-open`, and `mega`/`mega-2` through `mega-14` are supported.
+  The footer column layout uses its Control Center setting. Customized Site Editor
+  template parts override the bundled parts and need updating separately.
 * The Spotify slot (`[data-funky-spotify-slot]` in `parts/footer.html`) stays hidden
   with a placeholder until a playlist URL is configured; `assets/js/theme.js` lazily
   mounts the embed iframe via `IntersectionObserver` once an embed URL is present
@@ -616,6 +641,14 @@ store and currency presentation, payments, shipping, multilingual
 content, community features, UX and sound, deployment, SEO and AI files, scripts,
 security, email, forms, push notifications, and advanced integration settings. Core
 values are stored together in the funkycommerce_control_center option.
+
+Authorized backend previews execute Custom HTML scripts for pages, posts, or products
+only when the corresponding Security setting permits scripts for that content type.
+When disabled, scripts in preview content remain inert. Scripts run with the preview
+page's privileges: enable them only for trusted editors and review external sources.
+WordPress permissions and sanitization, browser restrictions, and any configured
+Content Security Policy still apply. The setting does not change ordinary native
+frontend script behavior or the headless storefront's script processing.
 
 The Premium Companions tab is the boundary for independently sold plugins. It provides
 activation and future licence slots for AI Shopping Assistant, Google Maps Locations,

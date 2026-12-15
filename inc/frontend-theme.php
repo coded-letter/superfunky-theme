@@ -56,6 +56,51 @@ function funkycommerce_enqueue_frontend_theme_assets() {
 add_action( 'wp_enqueue_scripts', 'funkycommerce_enqueue_frontend_theme_assets' );
 
 /**
+ * Apply the Control Center CSS after WordPress global and Additional CSS.
+ */
+function funkycommerce_render_native_custom_css() {
+	if ( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() ) {
+		return;
+	}
+
+	$settings = funkycommerce_control_center_settings();
+	$critical = funkycommerce_sanitize_custom_css( $settings['custom_css'] );
+	$deferred = funkycommerce_sanitize_custom_css( $settings['custom_css_deferred'] );
+
+	if ( '' !== trim( $critical ) ) {
+		echo '<style id="funkycommerce-native-critical-css">' . $critical . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is sanitized by the Control Center.
+	}
+
+	if ( '' !== trim( $deferred ) ) {
+		echo '<style id="funkycommerce-native-deferred-css" media="print">' . $deferred . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is sanitized by the Control Center.
+		echo '<noscript><style>' . $deferred . "</style></noscript>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is sanitized by the Control Center.
+		echo "<script>(function(){var s=document.getElementById('funkycommerce-native-deferred-css');var a=function(){s.media='all';};var t=setTimeout(a,2000);window.addEventListener('load',function(){clearTimeout(t);a();},{once:true});})();</script>\n";
+	}
+}
+add_action( 'wp_head', 'funkycommerce_render_native_custom_css', 110 );
+
+/**
+ * The enqueued stylesheet replaces the header's duplicate inline fallback.
+ */
+function funkycommerce_native_remove_duplicate_header_css( $block_content, $block ) {
+	if (
+		( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() )
+		|| 'core/template-part' !== ( $block['blockName'] ?? '' )
+		|| 'header' !== ( $block['attrs']['slug'] ?? '' )
+		|| ( ! wp_style_is( 'funkycommerce-frontend-theme', 'enqueued' ) && ! wp_style_is( 'funkycommerce-frontend-theme', 'done' ) )
+	) {
+		return $block_content;
+	}
+
+	return preg_replace(
+		'/<!-- funkycommerce:theme-css:start -->\s*<style id="funkycommerce-theme-inline-css">.*?<\/style>\s*<!-- funkycommerce:theme-css:end -->/s',
+		'',
+		$block_content
+	);
+}
+add_filter( 'render_block', 'funkycommerce_native_remove_duplicate_header_css', 10, 2 );
+
+/**
  * Build a small, defensive subset of Control Center settings relevant to the
  * native shell (loader + Spotify) for the frontend script to read at runtime.
  *

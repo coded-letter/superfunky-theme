@@ -935,7 +935,7 @@ function funkycommerce_native_render_hero( $atts ) {
 	return sprintf(
 		'<section class="funkycommerce-native funkycommerce-native-hero funkycommerce-native-hero--%1$s%2$s"%3$s>%4$s<div class="funkycommerce-native-hero-content">%5$s<%9$s class="funkycommerce-native-hero-title">%6$s</%9$s>%7$s%8$s</div></section>',
 		esc_attr( sanitize_html_class( $a['variant'] ) ),
-		! empty( $a['fullwidth'] ) ? ' funkycommerce-native-hero--fullwidth' : '',
+		! empty( $a['fullwidth'] ) ? ' funkycommerce-native-hero--fullwidth alignfull' : '',
 		$style,
 		$media_html,
 		$a['kicker'] ? '<p class="funkycommerce-native-hero-kicker">' . esc_html( $a['kicker'] ) . '</p>' : '',
@@ -1214,13 +1214,14 @@ function funkycommerce_native_render_slider( $atts ) {
 	}
 
 	return sprintf(
-		'<div class="funkycommerce-native funkycommerce-native-slider funkycommerce-native-slider--%1$s" role="region" aria-label="%2$s" data-navigation="%3$s" data-autoplay="%4$d" data-loop="%5$s"><ul class="funkycommerce-native-slider-track">%6$s</ul></div>',
+		'<div class="funkycommerce-native funkycommerce-native-slider funkycommerce-native-slider--%1$s%7$s" role="region" aria-label="%2$s" data-navigation="%3$s" data-autoplay="%4$d" data-loop="%5$s"><ul class="funkycommerce-native-slider-track">%6$s</ul></div>',
 		esc_attr( sanitize_html_class( str_replace( '/', '-', $a['layout'] ) ) ),
 		esc_attr( $a['title'] ? $a['title'] : __( 'Highlights', 'funkycommerce-headless' ) ),
 		esc_attr( $a['navigation'] ),
 		(int) $a['autoplay'],
 		$a['loop'] ? 'true' : 'false',
-		$slides_html
+		$slides_html,
+		! empty( $a['fullwidth'] ) ? ' alignfull' : ''
 	);
 }
 

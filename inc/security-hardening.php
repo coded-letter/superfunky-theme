@@ -302,7 +302,9 @@ add_filter( 'wp_kses_allowed_html', 'funkycommerce_security_content_script_tags'
  */
 function funkycommerce_security_mark_content_scripts( $content, $post_type = '' ) {
 	$post_type = $post_type ? sanitize_key( $post_type ) : get_post_type();
-	if ( ! funkycommerce_security_content_scripts_allowed( $post_type ) || false === stripos( $content, '<script' ) ) {
+	$allowed   = funkycommerce_security_content_scripts_allowed( $post_type );
+	$preview   = function_exists( 'funkycommerce_backend_preview_active' ) && funkycommerce_backend_preview_active();
+	if ( false === stripos( $content, '<script' ) || ( $preview && $allowed ) || ( ! $preview && ! $allowed ) ) {
 		return $content;
 	}
 
