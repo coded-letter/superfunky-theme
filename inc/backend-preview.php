@@ -350,6 +350,7 @@ function funkycommerce_backend_preview_styles_css() {
 	}
 
 	return '.fc-backend-preview{' . $declarations . '}'
+		. '.fc-backend-preview .wp-block-post-content{--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}'
 		. '.fc-backend-preview .wp-block-group.alignwide{max-width:var(--funky-content-max-width);margin-inline:auto;}'
 		. '.fc-backend-preview img,.fc-backend-preview .wp-block-post-featured-image img{border-radius:var(--theme-radius);}'
 		. '.fc-backend-preview-bar{max-width:var(--funky-content-max-width);margin:0 auto;padding:.75rem 1.25rem;border-radius:var(--theme-radius);background:rgb(var(--brand-50));border:1px solid rgb(var(--brand-200));font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}'

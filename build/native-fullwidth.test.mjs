@@ -44,9 +44,10 @@ test("native content templates allow full-width post content without widening or
   assert.equal(settings.settings.useRootPaddingAwareAlignments, true);
 });
 
-test("preview sizing does not cap full-width blocks", () => {
+test("preview post content uses the configured width for normal and wide blocks", () => {
   const preview = source("inc/backend-preview.php");
-  assert.match(preview, /\.fc-backend-preview \.wp-block-group\.alignwide\{max-width:/);
+  assert.match(preview, /\.fc-backend-preview \.wp-block-post-content\{--wp--style--global--content-size:var\(--funky-content-max-width\);--wp--style--global--wide-size:var\(--funky-content-max-width\)/);
+  assert.match(preview, /\.fc-backend-preview \.wp-block-group\.alignwide\{max-width:var\(--funky-content-max-width\)/);
   assert.doesNotMatch(preview, /\.fc-backend-preview \.wp-block-group\.alignfull[^']*max-width:/);
 });
 

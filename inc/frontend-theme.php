@@ -59,7 +59,8 @@ add_action( 'wp_enqueue_scripts', 'funkycommerce_enqueue_frontend_theme_assets' 
  * Apply the Control Center CSS after WordPress global and Additional CSS.
  */
 function funkycommerce_render_native_custom_css() {
-	if ( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() ) {
+	$preview = function_exists( 'funkycommerce_backend_preview_active' ) && funkycommerce_backend_preview_active();
+	if ( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() && ! $preview ) {
 		return;
 	}
 
@@ -84,11 +85,20 @@ add_action( 'wp_head', 'funkycommerce_render_native_custom_css', 110 );
  */
 function funkycommerce_native_remove_duplicate_header_css( $block_content, $block ) {
 	if (
-		( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() )
-		|| 'core/template-part' !== ( $block['blockName'] ?? '' )
+		'core/template-part' !== ( $block['blockName'] ?? '' )
 		|| 'header' !== ( $block['attrs']['slug'] ?? '' )
-		|| ( ! wp_style_is( 'funkycommerce-frontend-theme', 'enqueued' ) && ! wp_style_is( 'funkycommerce-frontend-theme', 'done' ) )
 	) {
+		return $block_content;
+	}
+
+	$preview = function_exists( 'funkycommerce_backend_preview_active' ) && funkycommerce_backend_preview_active();
+	if ( function_exists( 'funkycommerce_is_headless_mode' ) && funkycommerce_is_headless_mode() && ! $preview ) {
+		return $block_content;
+	}
+
+	$native_styles  = wp_style_is( 'funkycommerce-frontend-theme', 'enqueued' ) || wp_style_is( 'funkycommerce-frontend-theme', 'done' );
+	$preview_styles = $preview && ( wp_style_is( 'funkycommerce-backend-preview-tailwind', 'enqueued' ) || wp_style_is( 'funkycommerce-backend-preview-tailwind', 'done' ) );
+	if ( ! $native_styles && ! $preview_styles ) {
 		return $block_content;
 	}
 

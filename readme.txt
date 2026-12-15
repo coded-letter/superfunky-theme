@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.71
+Stable tag: 1.2.72
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,11 +37,15 @@ non-render-blocking stylesheet. They activate on window load or after two second
 with a no-JavaScript stylesheet fallback. Rebuild the storefront after saving to
 publish static pages. Older storefronts apply all CSS immediately.
 
-In native WordPress mode, both Control Center CSS fields also apply to the native
-frontend and its previews without a storefront rebuild. Critical CSS is printed after
-WordPress global styles and Additional CSS. Deferred CSS activates on window load or
-after two seconds, with a no-JavaScript fallback. If a Content Security Policy is
-enabled, it must permit the inline styles and deferred-style activation script.
+Both Control Center CSS fields also apply without a storefront rebuild to the native
+frontend and to authorized backend previews, including previews while headless mode
+is enabled. Critical CSS is printed after WordPress global styles and Additional CSS.
+Deferred CSS activates on window load or after two seconds, with a no-JavaScript
+fallback. If a Content Security Policy is enabled, it must permit the inline styles
+and deferred-style activation script.
+In previews, normal and wide post content use the Control Center content maximum
+width by default; full-width blocks remain full width. Explicit block layout widths
+continue to apply.
 
 == Stripe BLIK payments ==
 
@@ -61,6 +65,11 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.72 ==
+
+* Applies critical and deferred Control Center CSS to authorized previews in headless mode.
+* Uses the configured content maximum for normal and wide preview content while retaining full-width blocks.
 
 == 1.2.71 ==
 
