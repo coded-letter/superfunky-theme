@@ -4,6 +4,8 @@ define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['native_test_options'] = array( 'funkycommerce_header_visibility_recovery_1' => 'yes' );
 $GLOBALS['native_test_headless'] = false;
 $GLOBALS['native_test_style_state'] = '';
+$GLOBALS['native_test_preview_style_state'] = '';
+$GLOBALS['native_test_preview'] = false;
 $GLOBALS['native_test_hooks'] = array();
 
 function add_action( $name, $callback, $priority = 10, $accepted_args = 1 ) {
@@ -19,7 +21,11 @@ function funkycommerce_is_headless_mode() {
 	return $GLOBALS['native_test_headless'];
 }
 function wp_style_is( $handle, $status ) {
-	return 'funkycommerce-frontend-theme' === $handle && $GLOBALS['native_test_style_state'] === $status;
+	return ( 'funkycommerce-frontend-theme' === $handle && $GLOBALS['native_test_style_state'] === $status )
+		|| ( 'funkycommerce-backend-preview-tailwind' === $handle && $GLOBALS['native_test_preview_style_state'] === $status );
+}
+function funkycommerce_backend_preview_active() {
+	return $GLOBALS['native_test_preview'];
 }
 function funkycommerce_control_center_sections() {
 	return array(
@@ -92,4 +98,21 @@ native_css_assert( $header === funkycommerce_native_remove_duplicate_header_css(
 $GLOBALS['native_test_headless'] = true;
 native_css_assert( '' === native_css_output(), 'Headless output must remain unchanged.' );
 native_css_assert( $header === funkycommerce_native_remove_duplicate_header_css( $header, $block ), 'Headless header output must remain unchanged.' );
+$GLOBALS['native_test_options']['funkycommerce_control_center'] = array(
+	'custom_css'          => '.preview-critical { color: red; }',
+	'custom_css_deferred' => '.preview-deferred { color: blue; }',
+);
+$GLOBALS['native_test_preview'] = true;
+$output = native_css_output();
+native_css_assert( false !== strpos( $output, 'id="funkycommerce-native-critical-css">.preview-critical { color: red; }' ), 'Headless previews must apply critical CSS.' );
+native_css_assert( false !== strpos( $output, 'id="funkycommerce-native-deferred-css" media="print">.preview-deferred { color: blue; }' ), 'Headless previews must apply deferred CSS.' );
+$GLOBALS['native_test_style_state'] = '';
+native_css_assert( $header === funkycommerce_native_remove_duplicate_header_css( $header, $block ), 'Preview header fallback must remain if no stylesheet is available.' );
+foreach ( array( 'enqueued', 'done' ) as $state ) {
+	$GLOBALS['native_test_preview_style_state'] = $state;
+	native_css_assert( '<header>Header</header>' === funkycommerce_native_remove_duplicate_header_css( $header, $block ), 'Preview stylesheet must replace the duplicate inline header CSS.' );
+}
+$GLOBALS['native_test_preview'] = false;
+native_css_assert( '' === native_css_output(), 'Preview CSS must not leak into non-preview headless output.' );
+native_css_assert( $header === funkycommerce_native_remove_duplicate_header_css( $header, $block ), 'Preview style state must not change non-preview headless output.' );
 echo "Native custom CSS tests passed.\n";

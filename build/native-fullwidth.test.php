@@ -2,6 +2,8 @@
 define( 'ABSPATH', __DIR__ . '/' );
 
 function add_action( ...$args ) {}
+function add_filter( ...$args ) {}
+function funkycommerce_storefront_layout_settings() { return array( 'themeMaxWidthPx' => $GLOBALS['preview_width'] ); }
 function __( $text, $domain = '' ) { return $text; }
 function esc_attr( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES ); }
 function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES ); }
@@ -34,6 +36,21 @@ function funkycommerce_content_shortcode_schemas() {
 }
 
 require __DIR__ . '/../inc/native-shortcodes.php';
+require __DIR__ . '/../inc/backend-preview.php';
+
+foreach ( array( 960, 1440 ) as $width ) {
+	$GLOBALS['preview_width'] = $width;
+	$preview_css = funkycommerce_backend_preview_styles_css();
+	if (
+		false === strpos( $preview_css, "--funky-content-max-width:{$width}px" )
+		|| false === strpos( $preview_css, '.wp-block-post-content{--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}' )
+		|| false === strpos( $preview_css, '.wp-block-group.alignwide{max-width:var(--funky-content-max-width)' )
+		|| false !== strpos( $preview_css, '.wp-block-group.alignfull' )
+	) {
+		fwrite( STDERR, "Preview content must use the configured $width px width without capping full-width groups.\n" );
+		exit( 1 );
+	}
+}
 
 foreach ( array( 'hero' => 'funkycommerce_native_render_hero', 'slider' => 'funkycommerce_native_render_slider' ) as $name => $render ) {
 	foreach ( array( 'true' => true, 'false' => false ) as $value => $expected ) {
