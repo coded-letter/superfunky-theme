@@ -5,6 +5,7 @@ import { Engine } from "php-parser";
 
 const source = readFileSync(new URL("../inc/tailwind-source-api.php", import.meta.url), "utf8");
 const functions = readFileSync(new URL("../functions.php", import.meta.url), "utf8");
+const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const parser = new Engine({ parser: { suppressErrors: false } });
 
 test("read-only Tailwind source API parses and loads before build webhooks", () => {
@@ -13,7 +14,7 @@ test("read-only Tailwind source API parses and loads before build webhooks", () 
     functions,
     /require_once .*\/inc\/tailwind-source-api\.php';\s*require_once .*\/inc\/build-webhooks\.php'/,
   );
-  assert.match(functions, /FUNKYCOMMERCE_HEADLESS_VERSION', '1\.2\.54'/);
+  assert.ok(functions.includes(`FUNKYCOMMERCE_HEADLESS_VERSION', '${version}'`));
 });
 
 test("source API is signed, bounded, direct, and read-only", () => {

@@ -31,6 +31,13 @@ jobs:
         run: git diff --exit-code
       - name: Parse all theme PHP
         run: npm run lint:php
+      - name: Test native theme behavior
+        run: |
+          node --test build/native-navigation.test.mjs
+          php build/native-custom-css.test.php
+          php build/native-fullwidth.test.php
+          php build/native-navigation.test.php
+          php build/preview-content-scripts.test.php
       - name: Prepare the WordPress.org package
         run: node scripts/prepare-wordpress-org-package.mjs --out "$RUNNER_TEMP/wordpress-org/funkycommerce-headless"
       - name: Validate packaged PHP syntax
