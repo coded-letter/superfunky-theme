@@ -1115,3 +1115,45 @@ function funkycommerce_register_order_language_graphql_field() {
 	);
 }
 add_action( 'graphql_register_types', 'funkycommerce_register_order_language_graphql_field', 20 );
+
+/**
+ * Expose WooCommerce up-sell and cross-sell product IDs on Store API products so the
+ * storefront can render them when the GraphQL catalogue is unavailable.
+ */
+function funkycommerce_register_related_products_extension() {
+	if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
+		return;
+	}
+
+	woocommerce_store_api_register_endpoint_data(
+		array(
+			'endpoint'        => \Automattic\WooCommerce\StoreApi\Schemas\V1\ProductSchema::IDENTIFIER,
+			'namespace'       => 'funkycommerce/related',
+			'data_callback'   => static function ( $product ) {
+				if ( ! $product instanceof WC_Product ) {
+					return array(
+						'upsell_ids'     => array(),
+						'cross_sell_ids' => array(),
+					);
+				}
+				return array(
+					'upsell_ids'     => array_values( array_map( 'intval', $product->get_upsell_ids() ) ),
+					'cross_sell_ids' => array_values( array_map( 'intval', $product->get_cross_sell_ids() ) ),
+				);
+			},
+			'schema_callback' => static function () {
+				$ids = array(
+					'type'     => 'array',
+					'items'    => array( 'type' => 'integer' ),
+					'readonly' => true,
+				);
+				return array(
+					'upsell_ids'     => $ids,
+					'cross_sell_ids' => $ids,
+				);
+			},
+			'schema_type'     => ARRAY_A,
+		)
+	);
+}
+add_action( 'init', 'funkycommerce_register_related_products_extension', 20 );
