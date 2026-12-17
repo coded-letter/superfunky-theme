@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.72
+Stable tag: 1.2.73
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,11 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.73 ==
+
+* Marks the WooCommerce email-verified flag when a customer confirms their email.
+* Brands the email confirmation page with the store logo, name and accent colour.
 
 == 1.2.72 ==
 

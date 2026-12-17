@@ -304,6 +304,12 @@ function funkycommerce_registration_email_verification_is_valid( $user_id, $key,
  * Render the deliberate confirmation step without consuming scanner-prefetched links.
  */
 function funkycommerce_render_registration_email_verification_confirmation( $user_id, $key, $valid ) {
+	$settings = function_exists( 'funkycommerce_control_center_settings' ) ? (array) funkycommerce_control_center_settings() : array();
+	$store    = (string) ( $settings['store_name'] ?? '' );
+	$store    = '' !== $store ? $store : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	$logo     = (string) ( $settings['logo_url'] ?? '' );
+	$accent   = sanitize_hex_color( (string) ( $settings['login_button_color'] ?? '' ) );
+	$accent   = $accent ? $accent : '#6d28d9';
 	nocache_headers();
 	if ( ! headers_sent() ) {
 		header( 'Referrer-Policy: no-referrer' );
@@ -315,11 +321,28 @@ function funkycommerce_render_registration_email_verification_confirmation( $use
 	<head>
 		<meta charset="<?php bloginfo( 'charset' ); ?>">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title><?php esc_html_e( 'Confirm email address', 'funkycommerce-headless' ); ?></title>
-		<?php wp_admin_css( 'login', true ); ?>
+		<title><?php echo esc_html( sprintf( '%s — %s', __( 'Confirm email address', 'funkycommerce-headless' ), $store ) ); ?></title>
+		<style>
+			:root{--fc-accent:<?php echo esc_html( $accent ); ?>}
+			*{box-sizing:border-box}
+			body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4f4f5;color:#18181b;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+			.fc-card{width:100%;max-width:440px;background:#fff;border-radius:16px;padding:40px 32px;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:center;border-top:4px solid var(--fc-accent)}
+			.fc-card img{max-width:180px;max-height:64px;margin:0 auto 20px;display:block}
+			.fc-brand{margin:0 0 20px;font-size:20px;font-weight:700}
+			h1{margin:0 0 12px;font-size:24px;line-height:1.25}
+			p{margin:0 0 24px;color:#52525b}
+			button{width:100%;border:0;border-radius:10px;padding:14px 20px;background:var(--fc-accent);color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer}
+			button:hover{opacity:.9}
+			a{color:var(--fc-accent)}
+		</style>
 	</head>
-	<body class="login">
-		<div id="login">
+	<body>
+		<div class="fc-card">
+			<?php if ( $logo ) : ?>
+				<img src="<?php echo esc_url( $logo ); ?>" alt="<?php echo esc_attr( $store ); ?>">
+			<?php else : ?>
+				<div class="fc-brand"><?php echo esc_html( $store ); ?></div>
+			<?php endif; ?>
 			<h1><?php esc_html_e( 'Confirm email address', 'funkycommerce-headless' ); ?></h1>
 			<?php if ( $valid ) : ?>
 				<p><?php esc_html_e( 'Select the button below to confirm this email address. Opening the link alone does not verify the account.', 'funkycommerce-headless' ); ?></p>
@@ -327,7 +350,7 @@ function funkycommerce_render_registration_email_verification_confirmation( $use
 					<input type="hidden" name="action" value="funkycommerce_verify_email">
 					<input type="hidden" name="user" value="<?php echo esc_attr( $user_id ); ?>">
 					<input type="hidden" name="key" value="<?php echo esc_attr( $key ); ?>">
-					<p class="submit"><button class="button button-primary button-large" type="submit"><?php esc_html_e( 'Confirm email address', 'funkycommerce-headless' ); ?></button></p>
+					<button type="submit"><?php esc_html_e( 'Confirm email address', 'funkycommerce-headless' ); ?></button>
 				</form>
 			<?php else : ?>
 				<p><?php esc_html_e( 'This confirmation link is invalid or has expired. Sign in to request another email.', 'funkycommerce-headless' ); ?></p>
@@ -357,7 +380,8 @@ function funkycommerce_process_registration_email_verification() {
 
 	if ( $valid ) {
 		if ( $native ) {
-			$native->mark_verified( $user_id );
+			// WooCommerce ignores mark_verified() unless the proven email is passed.
+			$native->mark_verified( $user_id, $user->user_email );
 		} else {
 			update_user_meta( $user_id, FUNKYCOMMERCE_VERIFIED_EMAIL_META, strtolower( $user->user_email ) );
 			delete_user_meta( $user_id, FUNKYCOMMERCE_EMAIL_VERIFICATION_META );
