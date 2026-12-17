@@ -1,7 +1,7 @@
 {
   "productId": "funkycommerce-headless",
   "repository": "coded-letter/superfunky-theme",
-  "source": "coded-letter/coded-letter-monorepo@db92cdbd37b34ae62eeb11b923b863ff764457c5",
+  "source": "coded-letter/coded-letter-monorepo@6cf3010c0fced14191a75178e713f9d3fed613c1",
   "sourcePath": "workspace/backend/wordpress/themes/free/funkycommerce-headless",
   "installSlug": "funkycommerce-headless",
   "kind": "theme",
