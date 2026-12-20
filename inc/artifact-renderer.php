@@ -647,6 +647,7 @@ final class FunkyCommerce_Artifact_Renderer {
 			'content'       => $content,
 			'headlessContent' => $content,
 			'modified'      => get_post_modified_time( 'c', true, $post ),
+			'modifiedLocal' => get_post_modified_time( 'Y-m-d\TH:i:s', false, $post ),
 			'published'     => get_post_time( 'c', true, $post ),
 			'author'        => $author,
 			'featuredImage' => $image,
@@ -660,7 +661,7 @@ final class FunkyCommerce_Artifact_Renderer {
 			}
 			$product_data = self::product_data( $product );
 			$data         = array_merge( $data, $product_data );
-			$semantic     = self::product_html( $post, $product, $product_data, $content, $image, $terms );
+			$semantic     = self::product_html( $post, $product, $content, $image, $terms );
 		} else {
 			$semantic = self::article_html( $route['kind'], $post, $content, $image, $author, $terms );
 		}
@@ -1239,19 +1240,15 @@ final class FunkyCommerce_Artifact_Renderer {
 	 *
 	 * @param WP_Post    $post         Post.
 	 * @param WC_Product $product      Product.
-	 * @param array      $product_data Public product data.
 	 * @param string     $content      Description.
 	 * @param array      $image        Image.
 	 * @param array      $terms        Terms.
 	 * @return string
 	 */
-	private static function product_html( $post, $product, $product_data, $content, $image, $terms ) {
+	private static function product_html( $post, $product, $content, $image, $terms ) {
 		$html  = '<main id="main-content" class="storefront-artifact storefront-artifact--product"><article>';
 		$html .= '<header class="storefront-artifact__header"><h1>' . esc_html( $product->get_name() ) . '</h1>';
-		if ( '' !== $product_data['priceHtml'] ) {
-			$html .= '<div class="storefront-artifact__price">' . wp_kses_post( $product_data['priceHtml'] ) . '</div>';
-		}
-		$html .= '<p class="storefront-artifact__availability">' . esc_html( $product_data['availabilityText'] ) . '</p></header>';
+		$html .= '</header>';
 		$html .= self::image_html( $image );
 		if ( '' !== trim( $product->get_short_description() ) ) {
 			$html .= '<div class="storefront-artifact__summary">' . wp_kses_post( apply_filters( 'woocommerce_short_description', $product->get_short_description() ) ) . '</div>';
@@ -1346,9 +1343,6 @@ final class FunkyCommerce_Artifact_Renderer {
 		$html  = '<article class="storefront-artifact__card">';
 		$html .= self::image_html( $summary['featuredImage'] );
 		$html .= '<h2><a href="' . esc_url( $summary['uri'] ) . '">' . esc_html( $summary['title'] ) . '</a></h2>';
-		if ( ! empty( $summary['priceHtml'] ) ) {
-			$html .= '<div class="storefront-artifact__price">' . wp_kses_post( $summary['priceHtml'] ) . '</div>';
-		}
 		if ( '' !== $summary['excerpt'] ) {
 			$html .= '<p>' . esc_html( $summary['excerpt'] ) . '</p>';
 		}

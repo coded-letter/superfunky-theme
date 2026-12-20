@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.74
+Stable tag: 1.2.75
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,11 @@ the webhook configured in WooCommerce Stripe is healthy and includes the payment
 events required by that plugin. The theme does not register a second webhook endpoint
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
+
+== 1.2.75 ==
+
+* Adds storefront-inspired header and footer chrome to authorized headless previews.
+* Improves full-width native layouts, artifact rendering and storefront translations.
 
 == 1.2.74 ==
 
@@ -668,6 +673,15 @@ page's privileges: enable them only for trusted editors and review external sour
 WordPress permissions and sanitization, browser restrictions, and any configured
 Content Security Policy still apply. The setting does not change ordinary native
 frontend script behavior or the headless storefront's script processing.
+
+When headless mode is on, authorized previews use an approximate storefront-inspired
+header and footer in place of the corresponding template parts. They use configured
+branding, announcement, assigned classic header/mobile/footer menus, footer columns,
+and supported visibility and arrangement settings. If no menu is assigned, the
+original template part remains. The preview is not the React storefront: dynamic
+account, cart, search, newsletter, player, and other interactive features are not
+recreated. Customized template-part content is not reproduced while the approximate
+shell is active. Native mode and the Site Editor retain their existing behavior.
 
 The Premium Companions tab is the boundary for independently sold plugins. It provides
 activation and future licence slots for AI Shopping Assistant, Google Maps Locations,

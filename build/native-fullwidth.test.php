@@ -45,7 +45,7 @@ foreach ( array( 960, 1440 ) as $width ) {
 		false === strpos( $preview_css, "--funky-content-max-width:{$width}px" )
 		|| false === strpos( $preview_css, '.wp-block-post-content{--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}' )
 		|| false === strpos( $preview_css, '.wp-block-group.alignwide{max-width:var(--funky-content-max-width)' )
-		|| false !== strpos( $preview_css, '.wp-block-group.alignfull' )
+		|| false === strpos( $preview_css, '.wp-block-post-content.alignfull>.wp-block-group.alignfull{max-width:none;width:100%;}' )
 	) {
 		fwrite( STDERR, "Preview content must use the configured $width px width without capping full-width groups.\n" );
 		exit( 1 );

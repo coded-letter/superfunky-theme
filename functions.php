@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.74' );
+define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.75' );
 
 /**
  * Whether Superfunky Pro is active and licensed.
@@ -183,6 +183,7 @@ require_once get_template_directory() . '/inc/artifact-invalidation.php';
 require_once get_template_directory() . '/inc/security-hardening.php';
 require_once get_template_directory() . '/inc/seo-feeds.php';
 require_once get_template_directory() . '/inc/backend-preview.php';
+require_once get_template_directory() . '/inc/backend-preview-chrome.php';
 
 /**
  * Configure the block editor and register menu locations consumed by the storefront.
