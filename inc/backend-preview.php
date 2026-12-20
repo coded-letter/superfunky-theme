@@ -29,8 +29,7 @@ function funkycommerce_backend_preview_settings() {
 }
 
 /**
- * Whether the mirrored backend preview experience (layout-matched styling and
- * real header/footer navigation) is enabled. Preview authorization itself is
+ * Whether the backend preview experience is enabled. Preview authorization itself is
  * always enforced regardless of this setting; this only controls the visual
  * mirroring enhancements layered on top of an already-authorized preview.
  */
@@ -352,12 +351,8 @@ function funkycommerce_backend_preview_styles_css() {
 	return '.fc-backend-preview{' . $declarations . '}'
 		. '.fc-backend-preview .wp-block-post-content{--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}'
 		. '.fc-backend-preview .wp-block-group.alignwide{max-width:var(--funky-content-max-width);margin-inline:auto;}'
-		. '.fc-backend-preview img,.fc-backend-preview .wp-block-post-featured-image img{border-radius:var(--theme-radius);}'
-		. '.fc-backend-preview-bar{max-width:var(--funky-content-max-width);margin:0 auto;padding:.75rem 1.25rem;border-radius:var(--theme-radius);background:rgb(var(--brand-50));border:1px solid rgb(var(--brand-200));font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}'
-		. '.fc-backend-preview-bar ul{list-style:none;display:flex;flex-wrap:wrap;gap:1rem;margin:0;padding:0;}'
-		. '.fc-backend-preview-bar a{color:rgb(var(--brand-700));text-decoration:none;font-weight:600;}'
-		. '.fc-backend-preview-bar a:hover{text-decoration:underline;}'
-		. '.fc-backend-preview-notice{text-align:center;font-weight:600;color:rgb(var(--brand-700));margin:0 0 .5rem;}';
+		. '.fc-backend-preview .sf-shell-content>.wp-block-post-content.alignfull,.fc-backend-preview .sf-shell-content>.wp-block-post-content.alignfull>.wp-block-group.alignfull{max-width:none;width:100%;}'
+		. '.fc-backend-preview img,.fc-backend-preview .wp-block-post-featured-image img{border-radius:var(--theme-radius);}';
 }
 
 /**
@@ -385,51 +380,3 @@ function funkycommerce_backend_preview_enqueue_styles() {
 	wp_add_inline_style( 'funkycommerce-backend-preview', funkycommerce_backend_preview_styles_css() );
 }
 add_action( 'wp_enqueue_scripts', 'funkycommerce_backend_preview_enqueue_styles' );
-
-/**
- * Render a registered nav menu inside a Tailwind-styled preview bar, mirroring
- * the equivalent storefront navigation region.
- *
- * @param string $theme_location Registered menu location ('header' or 'footer').
- * @param string $label          Accessible label for the nav landmark.
- */
-function funkycommerce_backend_preview_render_nav_bar( $theme_location, $label ) {
-	if ( ! has_nav_menu( $theme_location ) ) {
-		return;
-	}
-	echo '<nav class="fc-backend-preview-bar" aria-label="' . esc_attr( $label ) . '">';
-	wp_nav_menu(
-		array(
-			'theme_location' => $theme_location,
-			'container'      => false,
-			'fallback_cb'    => false,
-			'depth'          => 1,
-		)
-	);
-	echo '</nav>';
-}
-
-/**
- * Render the mirrored header: a preview notice plus the real header menu,
- * matching the storefront's header navigation.
- */
-function funkycommerce_backend_preview_render_header() {
-	if ( ! funkycommerce_backend_preview_active() ) {
-		return;
-	}
-	echo '<p class="fc-backend-preview-notice">' . esc_html__( 'Storefront preview — mirrors the published layout', 'funkycommerce-headless' ) . '</p>';
-	funkycommerce_backend_preview_render_nav_bar( 'header', __( 'Preview header menu', 'funkycommerce-headless' ) );
-}
-add_action( 'wp_body_open', 'funkycommerce_backend_preview_render_header' );
-
-/**
- * Render the mirrored footer: the real footer menu, matching the storefront's
- * footer navigation.
- */
-function funkycommerce_backend_preview_render_footer() {
-	if ( ! funkycommerce_backend_preview_active() ) {
-		return;
-	}
-	funkycommerce_backend_preview_render_nav_bar( 'footer', __( 'Preview footer menu', 'funkycommerce-headless' ) );
-}
-add_action( 'wp_footer', 'funkycommerce_backend_preview_render_footer' );

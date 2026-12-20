@@ -18,6 +18,7 @@ test("native front page displays editor content without the default theme banner
 test("native content templates allow full-width post content without widening ordinary blocks", () => {
   for (const name of ["page", "single", "front-page", "single-community_post"]) {
     const template = source(`templates/${name}.html`);
+    assert.match(template, /<main class="wp-block-group alignfull sf-shell-main/);
     const stack = [];
     let found = false;
     for (const match of template.matchAll(/<!--\s+(\/?)wp:([\w-]+)(?:\s+(\{.*?\}))?\s*(\/?)-->/g)) {
@@ -48,7 +49,8 @@ test("preview post content uses the configured width for normal and wide blocks"
   const preview = source("inc/backend-preview.php");
   assert.match(preview, /\.fc-backend-preview \.wp-block-post-content\{--wp--style--global--content-size:var\(--funky-content-max-width\);--wp--style--global--wide-size:var\(--funky-content-max-width\)/);
   assert.match(preview, /\.fc-backend-preview \.wp-block-group\.alignwide\{max-width:var\(--funky-content-max-width\)/);
-  assert.doesNotMatch(preview, /\.fc-backend-preview \.wp-block-group\.alignfull[^']*max-width:/);
+  assert.match(preview, /\.wp-block-post-content\.alignfull>\.wp-block-group\.alignfull\{max-width:none;width:100%;\}/);
+  assert.match(source("assets/css/theme-source.css"), /\.wp-block-post-content\.alignfull > \.wp-block-group\.alignfull\s*\{\s*max-width: none;\s*width: 100%;/);
 });
 
 test("native full-width shortcode runtime", (context) => {
