@@ -349,10 +349,19 @@ function funkycommerce_backend_preview_styles_css() {
 	}
 
 	return '.fc-backend-preview{' . $declarations . '}'
-		. '.fc-backend-preview .wp-block-post-content{--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}'
-		. '.fc-backend-preview .wp-block-group.alignwide{max-width:var(--funky-content-max-width);margin-inline:auto;}'
-		. '.fc-backend-preview .sf-shell-content>.wp-block-post-content.alignfull,.fc-backend-preview .sf-shell-content>.wp-block-post-content.alignfull>.wp-block-group.alignfull{max-width:none;width:100%;}'
-		. '.fc-backend-preview img,.fc-backend-preview .wp-block-post-featured-image img{border-radius:var(--theme-radius);}';
+		. funkycommerce_native_content_layout_css( '.fc-backend-preview', $max_width );
+}
+
+/**
+ * Apply the storefront content width to native and preview post content.
+ * Full-width containers remain uncapped; wide descendants are centered.
+ */
+function funkycommerce_native_content_layout_css( $scope, $max_width ) {
+	$width = max( 320, min( 3840, (int) $max_width ) ) . 'px';
+	return $scope . ' .wp-block-post-content{--funky-content-max-width:' . $width . ';--wp--style--global--content-size:var(--funky-content-max-width);--wp--style--global--wide-size:var(--funky-content-max-width);}'
+		. $scope . ' .wp-block-post-content .alignfull .alignwide{max-width:var(--funky-content-max-width);margin-inline:auto;}'
+		. $scope . ' .wp-block-post-content .alignfull .wp-block-group.alignwide{width:100%;}'
+		. $scope . ' .sf-shell-content>.wp-block-post-content.alignfull,' . $scope . ' .wp-block-post-content .wp-block-group.alignfull{max-width:none;width:100%;}';
 }
 
 /**
@@ -365,7 +374,7 @@ function funkycommerce_backend_preview_enqueue_styles() {
 	}
 
 	$tailwind_css_path = get_theme_file_path( 'assets/dist/theme.css' );
-	if ( file_exists( $tailwind_css_path ) ) {
+	if ( file_exists( $tailwind_css_path ) && ! wp_style_is( 'funkycommerce-frontend-theme', 'enqueued' ) && ! wp_style_is( 'funkycommerce-frontend-theme', 'done' ) ) {
 		$theme_version = wp_get_theme()->get( 'Version' );
 		wp_enqueue_style(
 			'funkycommerce-backend-preview-tailwind',

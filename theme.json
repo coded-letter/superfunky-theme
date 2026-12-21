@@ -290,16 +290,6 @@
           }
         }
       },
-      "core/image": {
-        "border": {
-          "radius": "var(--wp--custom--shell--radius, 18px)"
-        }
-      },
-      "core/post-featured-image": {
-        "border": {
-          "radius": "var(--wp--custom--shell--radius, 18px)"
-        }
-      },
       "core/quote": {
         "border": {
           "color": "var:preset|color|accent",

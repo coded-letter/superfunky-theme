@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.77' );
+define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.78' );
 
 /**
  * Whether Superfunky Pro is active and licensed.
@@ -136,7 +136,9 @@ require_once get_template_directory() . '/inc/protected-content.php';
 require_once get_template_directory() . '/inc/notifications.php';
 require_once get_template_directory() . '/inc/checkout-context.php';
 require_once get_template_directory() . '/inc/shipping-estimates.php';
+require_once get_template_directory() . '/inc/merchant-policy.php';
 require_once get_template_directory() . '/inc/community.php';
+require_once get_template_directory() . '/inc/storefront-search.php';
 require_once get_template_directory() . '/inc/avatar.php';
 require_once get_template_directory() . '/inc/registration-email-verification.php';
 require_once get_template_directory() . '/inc/account.php';
@@ -146,6 +148,7 @@ require_once get_template_directory() . '/inc/web-push.php';
 require_once get_template_directory() . '/inc/crypto-payments.php';
 require_once get_template_directory() . '/inc/multilingual-content.php';
 require_once get_template_directory() . '/inc/ratings.php';
+require_once get_template_directory() . '/inc/product-ratings-admin.php';
 require_once get_template_directory() . '/inc/saved-lists.php';
 require_once get_template_directory() . '/inc/control-center-schema.php';
 require_once get_template_directory() . '/inc/artifact-protocol.php';

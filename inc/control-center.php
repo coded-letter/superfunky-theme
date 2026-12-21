@@ -324,6 +324,13 @@ function funkycommerce_sanitize_control_field( $key, $field, $value, $previous )
 				);
 				return $previous;
 			}
+			if ( in_array( $key, array( 'merchant_return_policy', 'merchant_shipping_rates' ), true ) ) {
+				$parsed = funkycommerce_parse_merchant_policy( $key, $value );
+				if ( '' !== $parsed['error'] ) {
+					add_settings_error( 'funkycommerce_control_center', 'invalid_' . $key, $parsed['error'] );
+					return $previous;
+				}
+			}
 			return $submitted;
 		}
 		$number = (float) $value;

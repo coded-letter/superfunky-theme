@@ -177,7 +177,7 @@
   }
 
   .sf-shell-content {
-    padding-block: clamp(3.5rem, 8vw, 7rem);
+    padding: 0;
   }
 
   .sf-shell-content > .wp-block-post-content.alignfull,

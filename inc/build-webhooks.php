@@ -36,6 +36,10 @@ function funkycommerce_static_generation_config() {
 		&& funkycommerce_field_accessible( 'netlify_redirects', array( 'tier' => 'pro' ) );
 	return array(
 		'frontendUrl'            => (string) ( $settings['frontend_url'] ?? '' ),
+		'merchantPolicy'         => funkycommerce_public_merchant_policy(),
+		'faviconSvgUrl'          => esc_url_raw( (string) ( $settings['favicon_svg_url'] ?? '' ) ),
+		'faviconIcoUrl'          => esc_url_raw( (string) ( $settings['favicon_ico_url'] ?? '' ) ),
+		'appleTouchUrl'          => esc_url_raw( (string) ( $settings['apple_touch_url'] ?? '' ) ),
 		'buildProvider'          => (string) ( $settings['build_provider'] ?? 'netlify' ),
 		'buildBadgeId'           => (string) ( $settings['build_badge_id'] ?? '' ),
 		'netlifyRedirects'       => $netlify_rules_enabled ? (string) ( $settings['netlify_redirects'] ?? '' ) : '',

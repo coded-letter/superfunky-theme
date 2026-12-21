@@ -4,6 +4,7 @@ function get_the_title( $post ) { return $post->title; }
 function has_excerpt( $post ) { return true; }
 function wp_strip_all_tags( $value ) { return strip_tags( $value ); }
 function funkycommerce_base_currency() { return 'EUR'; }
+function funkycommerce_public_merchant_policy() { return array( 'returns' => null, 'shipping' => array( array( '@type' => 'OfferShippingDetails', 'shippingRate' => array( 'currency' => 'PLN' ) ), array( '@type' => 'OfferShippingDetails', 'shippingRate' => array( 'currency' => 'EUR' ) ) ) ); }
 function add_filter( ...$args ) {}
 require_once __DIR__ . '/../inc/artifact-renderer.php';
 
@@ -51,6 +52,21 @@ expect_value( 'Offer', $schema['offers']['@type'], 'simple type' );
 expect_value( 15.0, $schema['offers']['price'], 'simple price' );
 expect_value( 'SKU-1', $schema['productID'], 'SKU identifier' );
 expect_value( 'https://schema.org/OutOfStock', $schema['offers']['availability'], 'out of stock' );
+$physical = array_merge( $simple, array( 'requiresShipping' => true ) );
+$schema = $method->invoke( null, $post, $physical, $canonical );
+expect_value( 'OfferShippingDetails', $schema['offers']['shippingDetails'][0]['@type'], 'physical shipping' );
+expect_value( 1, count( $schema['offers']['shippingDetails'] ), 'matching currency only' );
+expect_value( 'PLN', $schema['offers']['shippingDetails'][0]['shippingRate']['currency'], 'offer currency' );
+$schema = $method->invoke( null, $post, array_merge( $physical, array( 'currency' => 'USD' ) ), $canonical );
+expect_value( false, isset( $schema['offers']['shippingDetails'] ), 'no matching shipping currency' );
+foreach ( array(
+	array_merge( $simple, array( 'requiresShipping' => false ) ),
+	array_merge( $base, array( 'requiresShipping' => true ) ),
+	array_merge( $simple, array( 'productType' => 'external', 'requiresShipping' => true ) ),
+) as $ineligible ) {
+	$schema = $method->invoke( null, $post, $ineligible, $canonical );
+	expect_value( false, isset( $schema['offers']['shippingDetails'] ), 'ineligible shipping' );
+}
 
 $missing = array_merge( $base, array( 'price' => '', 'variations' => array(), 'averageRating' => '0', 'reviewCount' => 0 ) );
 $schema = $method->invoke( null, $post, $missing, $canonical );

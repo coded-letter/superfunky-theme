@@ -4,7 +4,7 @@ Tags: headless, woocommerce, wpgraphql, full-site-editing
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.77
+Stable tag: 1.2.78
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,9 +43,20 @@ is enabled. Critical CSS is printed after WordPress global styles and Additional
 Deferred CSS activates on window load or after two seconds, with a no-JavaScript
 fallback. If a Content Security Policy is enabled, it must permit the inline styles
 and deferred-style activation script.
-In previews, normal and wide post content use the Control Center content maximum
-width by default; full-width blocks remain full width. Explicit block layout widths
-continue to apply.
+In native rendering and previews, nested wide content uses the Control Center content
+maximum width while full-width groups remain full width. The default page template
+does not add a page-title heading; add headings in page content as needed. Customized
+Site Editor templates remain under the site's control and are not overwritten.
+Image block corner radii are controlled by WordPress global and block styles rather
+than forced preview styles.
+
+== Product ratings monitoring ==
+
+WooCommerce > Product Ratings shows the public rating average, total, and one-to-five
+star distribution for published products. It combines approved authored ratings and
+standalone guest ratings, as on the storefront; pending reviews are excluded. The
+review link opens WooCommerce's review moderation screen. Guest ratings are aggregate
+votes rather than individual authored reviews and are not moderated there.
 
 == Stripe BLIK payments ==
 
@@ -66,10 +77,14 @@ events required by that plugin. The theme does not register a second webhook end
 or require a second signing secret; its checkout reconciliation also retrieves the
 PaymentIntent through WooCommerce Stripe and applies the plugin's native handler.
 
+== 1.2.78 ==
+
+* Adds merchant return-policy and unconditional country shipping-rate settings for storefront structured data.
+* Improves generated artifact structured data, search, product ratings monitoring, native layouts and previews.
+
 == 1.2.77 ==
 
 * Adds per-shipping-method delivery estimates and multilingual checkout strings.
-* Improves product structured data in generated artifacts.
 
 == 1.2.76 ==
 
@@ -675,6 +690,15 @@ content, community features, UX and sound, deployment, SEO and AI files, scripts
 security, email, forms, push notifications, and advanced integration settings. Core
 values are stored together in the funkycommerce_control_center option.
 
+The branding section's SVG favicon, ICO favicon, and Apple touch icon are passed to
+storefront static generation separately from the general branding icon. Rebuild the
+storefront after changing them; older storefront builds continue using the general icon.
+
+The storefront title-search endpoint searches public content titles and permalink slugs,
+not post bodies. It excludes password-protected and private-profile content and respects
+WooCommerce search visibility. Taxonomy and profile suggestions use their existing
+search providers. Older storefronts retain their existing search behavior.
+
 Authorized backend previews execute Custom HTML scripts for pages, posts, or products
 only when the corresponding Security setting permits scripts for that content type.
 When disabled, scripts in preview content remain inert. Scripts run with the preview
@@ -740,6 +764,25 @@ identifiers so the mirrored `/atom.xml` document remains valid for feed readers.
 The merchant feed includes stable ID, title, description, frontend product URL, image,
 availability, condition, currency-aware price, brand, and SKU/MPN where available. It is
 dependency-safe and returns no product document when WooCommerce is unavailable.
+
+Store & Currency offers free-tier JSON settings for a store-wide return policy and
+unconditional country shipping rates. For example, a 14-day free mail return policy
+can be entered as {"countries":["PL"],"category":"finite","days":14,"method":"mail","fees":"free","url":"https://example.com/returns/"}.
+An unconditional country rate and actual day ranges can be entered as
+[{"country":"PL","rate":12.5,"currency":"PLN","handling":{"min":0,"max":1},"transit":{"min":1,"max":3}}].
+Use {} and [] respectively to disable them. Only enter rates applying to every eligible
+physical product throughout the country, without cart, postcode, or customer conditions.
+These settings must match terms visible to shoppers; they do not configure WooCommerce
+checkout prices. With WooCommerce active, the storefront homepage publishes the return
+policy on Organization JSON-LD and known physical simple-product offers publish shipping
+details whose currency matches the offer. Variable, digital, external, grouped, and unknown
+products omit shipping details. Google requires both handling and transit times for its
+shipping enhancement. Both ranges may be omitted, but rate-only markup is not eligible
+for that enhancement. Enter separate accurate day ranges that apply throughout
+the country; combined checkout estimates are not split or inferred. These fields do not
+change checkout estimates.
+Rebuild or invalidate static pages after changing settings. Search engines decide whether
+to display rich results; validate a public page using Google's Rich Results Test.
 
 Enabled `llms.txt`, `llms-full.txt`, brand voice, product JSON-LD, ranking signals, and
 conversational FAQ settings are published as real root documents. The storefront build

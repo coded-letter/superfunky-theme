@@ -504,6 +504,12 @@ function funkycommerce_register_navigation_commerce_graphql() {
 				'proFeatures'  => array( 'type' => array( 'non_null' => 'Boolean' ) ),
 				'languages'    => array( 'type' => array( 'list_of' => array( 'non_null' => 'FunkyCommerceLanguage' ) ) ),
 				'baseCurrency' => array( 'type' => array( 'non_null' => 'String' ) ),
+				'merchantPolicy' => array(
+					'type'    => 'String',
+					'resolve' => function () {
+						return wp_json_encode( funkycommerce_public_merchant_policy() );
+					},
+				),
 				'rateMode'     => array( 'type' => array( 'non_null' => 'String' ) ),
 				'currencies'   => array( 'type' => array( 'list_of' => array( 'non_null' => 'FunkyCommerceCurrency' ) ) ),
 				'defaultCustomerCountry' => array( 'type' => 'String' ),
@@ -609,6 +615,18 @@ function funkycommerce_register_navigation_commerce_graphql() {
 		)
 	);
 	if ( funkycommerce_has_woocommerce_graphql() ) {
+		register_graphql_field(
+			'Product',
+			'funkycommerceRequiresShipping',
+			array(
+				'type' => 'Boolean',
+				'resolve' => function ( $source ) {
+					$product_id = isset( $source->databaseId ) ? (int) $source->databaseId : ( isset( $source->ID ) ? (int) $source->ID : 0 );
+					$product = $product_id ? wc_get_product( $product_id ) : null;
+					return $product && $product->is_type( 'simple' ) ? (bool) $product->needs_shipping() : null;
+				},
+			)
+		);
 		register_graphql_field(
 			'Product',
 			'currencyPrices',
