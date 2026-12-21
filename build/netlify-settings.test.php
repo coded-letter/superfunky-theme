@@ -71,6 +71,7 @@ $redirect_field = preg_match( "/'netlify_redirects'\\s*=>\\s*array\\([^\\n]*'tie
 $header_field   = preg_match( "/'netlify_headers'\\s*=>\\s*array\\([^\\n]*'tier'\\s*=>\\s*'pro'/", $schema );
 netlify_test_assert( 1 === $redirect_field && 1 === $header_field, 'Both raw settings must retain the current Pro tier gate.' );
 netlify_test_assert( false !== strpos( $graphql, "'netlifyRedirects'" ) && false !== strpos( $graphql, "'netlifyHeaders'" ), 'Static-generation GraphQL must allowlist both settings.' );
+netlify_test_assert( false !== strpos( $graphql, "'faviconSvgUrl'" ) && false !== strpos( $graphql, "'faviconIcoUrl'" ) && false !== strpos( $graphql, "'appleTouchUrl'" ), 'Static-generation GraphQL must expose configured favicon and Apple touch assets.' );
 $config_function = substr( $graphql, strpos( $graphql, 'function funkycommerce_static_generation_config' ), strpos( $graphql, 'function funkycommerce_static_navigation' ) - strpos( $graphql, 'function funkycommerce_static_generation_config' ) );
 netlify_test_assert( false !== strpos( $config_function, "funkycommerce_field_accessible( 'netlify_redirects'" ), 'The public build payload must enforce the Pro tier gate.' );
 netlify_test_assert( false === strpos( substr( $graphql, strpos( $graphql, 'function funkycommerce_static_generation_config' ), strpos( $graphql, 'function funkycommerce_static_navigation' ) - strpos( $graphql, 'function funkycommerce_static_generation_config' ) ), 'build_webhook_url' ), 'Privileged webhook credentials must stay outside the public payload.' );

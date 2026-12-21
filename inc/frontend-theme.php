@@ -32,6 +32,11 @@ function funkycommerce_enqueue_frontend_theme_assets() {
 			array(),
 			$theme_version ? $theme_version : filemtime( $css_path )
 		);
+		$layout = function_exists( 'funkycommerce_storefront_layout_settings' ) ? funkycommerce_storefront_layout_settings() : array();
+		wp_add_inline_style(
+			'funkycommerce-frontend-theme',
+			funkycommerce_native_content_layout_css( 'body', $layout['themeMaxWidthPx'] ?? 1280 )
+		);
 	}
 
 	$js_path = get_theme_file_path( 'assets/dist/theme.js' );

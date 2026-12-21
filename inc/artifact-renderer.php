@@ -1221,15 +1221,18 @@ final class FunkyCommerce_Artifact_Renderer {
 	 */
 	private static function article_html( $kind, $post, $content, $image, $author, $terms ) {
 		$html = '<main id="main-content" class="storefront-artifact storefront-artifact--' . esc_attr( sanitize_html_class( $kind ) ) . '"><article>';
-		$html .= '<header class="storefront-artifact__header"><h1>' . esc_html( get_the_title( $post ) ) . '</h1>';
-		if ( 'post' === $post->post_type || 'community_post' === $post->post_type ) {
-			$html .= '<p class="storefront-artifact__byline">';
-			if ( ! empty( $author['name'] ) ) {
-				$html .= esc_html( $author['name'] ) . ' · ';
+		if ( 'page' !== $post->post_type ) {
+			$html .= '<header class="storefront-artifact__header"><h1>' . esc_html( get_the_title( $post ) ) . '</h1>';
+			if ( 'post' === $post->post_type || 'community_post' === $post->post_type ) {
+				$html .= '<p class="storefront-artifact__byline">';
+				if ( ! empty( $author['name'] ) ) {
+					$html .= esc_html( $author['name'] ) . ' · ';
+				}
+				$html .= '<time datetime="' . esc_attr( get_post_time( 'c', true, $post ) ) . '">' . esc_html( get_the_date( '', $post ) ) . '</time></p>';
 			}
-			$html .= '<time datetime="' . esc_attr( get_post_time( 'c', true, $post ) ) . '">' . esc_html( get_the_date( '', $post ) ) . '</time></p>';
+			$html .= '</header>';
 		}
-		$html .= '</header>' . self::image_html( $image );
+		$html .= self::image_html( $image );
 		$html .= '<div class="storefront-artifact__content">' . $content . '</div>';
 		$html .= self::terms_html( $terms ) . self::interactive_placeholder( $post ) . '</article></main>';
 		return $html;
@@ -1286,6 +1289,7 @@ final class FunkyCommerce_Artifact_Renderer {
 			: '';
 		return array(
 			'productType'     => $product->get_type(),
+			'requiresShipping' => $product->is_type( 'simple' ) ? (bool) $product->needs_shipping() : null,
 			'sku'             => (string) $product->get_sku(),
 			'price'           => (string) $product->get_price(),
 			'regularPrice'    => (string) $product->get_regular_price(),
@@ -1362,6 +1366,7 @@ final class FunkyCommerce_Artifact_Renderer {
 		$data        = $rendered['data'];
 		$site_name   = get_bloginfo( 'name' );
 		$title       = (string) ( $data['title'] ?? ( 'not_found' === $route['kind'] ? __( 'Page not found', 'funkycommerce-headless' ) : $site_name ) );
+		$has_custom_title = false;
 		$description = (string) ( $data['excerpt'] ?? $data['description'] ?? get_bloginfo( 'description' ) );
 		$canonical   = 'redirect' === ( $data['type'] ?? '' ) ? $rendered['redirectTo'] : $route['canonical'];
 		if ( ! funkycommerce_is_artifact_https_url( $canonical ) ) {
@@ -1378,6 +1383,7 @@ final class FunkyCommerce_Artifact_Renderer {
 				$yoast_desc  = wpseo_replace_vars( $yoast_desc, $route['object'] );
 			}
 			$title       = '' !== trim( $yoast_title ) ? $yoast_title : $title;
+			$has_custom_title = '' !== trim( $yoast_title );
 			$description = '' !== trim( $yoast_desc ) ? $yoast_desc : $description;
 			if ( funkycommerce_is_artifact_https_url( $yoast_url ) ) {
 				$canonical = $yoast_url;
@@ -1385,8 +1391,17 @@ final class FunkyCommerce_Artifact_Renderer {
 			if ( '1' === (string) get_post_meta( $route['object']->ID, '_yoast_wpseo_meta-robots-noindex', true ) ) {
 				$robots = 'noindex, follow';
 			}
+			if ( '1' === (string) get_post_meta( $route['object']->ID, '_yoast_wpseo_meta-robots-nofollow', true ) ) {
+				$robots = str_replace( ', follow', ', nofollow', $robots );
+			}
+			if ( 'post' === $route['object']->post_type ) {
+				$canonical = self::frontend_url( $route['path'] );
+			}
 		}
-		if ( $site_name && $title !== $site_name && false === stripos( $title, $site_name ) ) {
+		if ( ! funkycommerce_is_artifact_https_url( $canonical ) ) {
+			return new WP_Error( 'artifact_invalid_canonical', __( 'The configured public storefront URL must use HTTPS.', 'funkycommerce-headless' ) );
+		}
+		if ( ! $has_custom_title && $site_name && $title !== $site_name && false === stripos( $title, $site_name ) ) {
 			$title .= ' | ' . $site_name;
 		}
 
@@ -1400,19 +1415,54 @@ final class FunkyCommerce_Artifact_Renderer {
 				'description' => wp_strip_all_tags( $description ),
 			),
 		);
+		if ( 'home' === $route['kind'] || '/' === $route['path'] ) {
+			$policy = funkycommerce_public_merchant_policy();
+			if ( $site_name && $policy['returns'] ) {
+				$structured[] = array(
+					'@context' => 'https://schema.org',
+					'@type' => 'Organization',
+					'name' => $site_name,
+					'url' => self::frontend_url( '/' ),
+					'hasMerchantReturnPolicy' => $policy['returns'],
+				);
+			}
+		}
 		if ( $route['object'] instanceof WP_Post && in_array( $route['object']->post_type, array( 'post', 'community_post' ), true ) ) {
-			$structured[] = array(
+			$article = array(
 				'@context'      => 'https://schema.org',
 				'@type'         => 'Article',
 				'headline'      => get_the_title( $route['object'] ),
 				'datePublished' => get_post_time( 'c', true, $route['object'] ),
 				'dateModified'  => get_post_modified_time( 'c', true, $route['object'] ),
-				'author'        => array(
-					'@type' => 'Person',
-					'name'  => get_the_author_meta( 'display_name', $route['object']->post_author ),
-				),
 				'mainEntityOfPage' => $canonical,
 			);
+			$author = $data['author'] ?? null;
+			if ( is_array( $author ) && ! empty( $author['name'] ) ) {
+				$article['author'] = array( '@type' => 'Person', 'name' => $author['name'] );
+				if ( ! empty( $author['uri'] ) ) {
+					$article['author']['url'] = $author['uri'];
+				}
+			}
+			if ( ! empty( $data['featuredImage']['url'] ) ) {
+				$article['image'] = $data['featuredImage']['url'];
+			}
+			if ( $site_name ) {
+				$article['publisher'] = array( '@type' => 'Organization', 'name' => $site_name );
+			}
+			foreach ( $data['terms'] ?? array() as $term ) {
+				if ( 'category' === ( $term['taxonomy'] ?? '' ) ) {
+					if ( ! empty( $term['name'] ) && ! empty( $term['uri'] ) && funkycommerce_is_artifact_https_url( $term['uri'] ) ) {
+						$article['isPartOf'] = array(
+							'@type' => 'CreativeWorkSeries',
+							'@id'   => strtok( $term['uri'], '#' ) . '#series',
+							'name'  => $term['name'],
+							'url'   => $term['uri'],
+						);
+					}
+					break;
+				}
+			}
+			$structured[] = $article;
 		} elseif ( $route['object'] instanceof WP_Post && 'product' === $route['object']->post_type ) {
 			$structured[] = self::product_structured_data( $route['object'], $data, $canonical );
 		}
@@ -1508,6 +1558,20 @@ final class FunkyCommerce_Artifact_Renderer {
 			} else {
 				$offer['@type'] = 'Offer';
 				$offer['price'] = null !== $price ? $price : $amounts[0];
+				if ( 'simple' === ( $data['productType'] ?? '' ) && true === ( $data['requiresShipping'] ?? null ) ) {
+					$policy = funkycommerce_public_merchant_policy();
+					$matching_rates = array_values(
+						array_filter(
+							$policy['shipping'],
+							static function ( $rate ) use ( $offer ) {
+								return ( $rate['shippingRate']['currency'] ?? null ) === $offer['priceCurrency'];
+							}
+						)
+					);
+					if ( $matching_rates ) {
+						$offer['shippingDetails'] = $matching_rates;
+					}
+				}
 			}
 			$schema['offers'] = $offer;
 		}

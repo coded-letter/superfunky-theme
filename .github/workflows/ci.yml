@@ -39,7 +39,12 @@ jobs:
           php build/native-navigation.test.php
           php build/preview-content-scripts.test.php
           php build/shipping-estimates.test.php
+          php build/merchant-policy.test.php
           php build/artifact-product-seo.test.php
+          php build/artifact-content-seo.test.php
+          php build/product-ratings-admin.test.php
+          php build/site-icon-settings.test.php
+          php build/storefront-search.test.php
       - name: Prepare the WordPress.org package
         run: node scripts/prepare-wordpress-org-package.mjs --out "$RUNNER_TEMP/wordpress-org/funkycommerce-headless"
       - name: Validate packaged PHP syntax
