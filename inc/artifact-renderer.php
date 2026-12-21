@@ -1293,6 +1293,7 @@ final class FunkyCommerce_Artifact_Renderer {
 			'priceHtml'       => (string) $price_html,
 			'currency'        => funkycommerce_base_currency(),
 			'inStock'         => (bool) $product->is_in_stock(),
+			'stockStatus'     => (string) $product->get_stock_status(),
 			'purchasable'     => (bool) $product->is_purchasable(),
 			'availabilityText' => wp_strip_all_tags( $product->get_availability()['availability'] ?: ( $product->is_in_stock() ? __( 'In stock', 'funkycommerce-headless' ) : __( 'Out of stock', 'funkycommerce-headless' ) ) ),
 			'averageRating'   => (string) $product->get_average_rating(),
@@ -1443,19 +1444,72 @@ final class FunkyCommerce_Artifact_Renderer {
 			'name'        => get_the_title( $post ),
 			'description' => self::post_excerpt( $post ),
 			'url'         => $canonical,
-			'sku'         => (string) ( $data['sku'] ?? '' ),
 		);
-		if ( ! empty( $data['featuredImage']['url'] ) ) {
-			$schema['image'] = array( $data['featuredImage']['url'] );
+		if ( '' !== trim( (string) ( $data['sku'] ?? '' ) ) ) {
+			$schema['sku'] = trim( (string) $data['sku'] );
 		}
-		if ( '' !== (string) ( $data['price'] ?? '' ) ) {
-			$schema['offers'] = array(
-				'@type'         => 'Offer',
-				'price'         => (string) $data['price'],
+		$schema['productID'] = '' !== trim( (string) ( $data['sku'] ?? '' ) )
+			? trim( (string) $data['sku'] )
+			: $canonical;
+		$images = array();
+		if ( ! empty( $data['featuredImage']['url'] ) ) {
+			$images[] = $data['featuredImage']['url'];
+		}
+		foreach ( $data['galleryImages'] ?? array() as $image ) {
+			if ( ! empty( $image['url'] ) ) {
+				$images[] = $image['url'];
+			}
+		}
+		if ( $images ) {
+			$schema['image'] = array_values( array_unique( $images ) );
+		}
+		foreach ( $data['terms'] ?? array() as $term ) {
+			if ( 'product_brand' === ( $term['taxonomy'] ?? '' ) && ! empty( $term['name'] ) ) {
+				$schema['brand'] = array( '@type' => 'Brand', 'name' => $term['name'] );
+				break;
+			}
+		}
+		$rating = (float) ( $data['averageRating'] ?? 0 );
+		$count  = (int) ( $data['reviewCount'] ?? 0 );
+		if ( $rating >= 1 && $rating <= 5 && $count > 0 ) {
+			$schema['aggregateRating'] = array(
+				'@type'       => 'AggregateRating',
+				'ratingValue' => $rating,
+				'ratingCount' => $count,
+				'reviewCount' => $count,
+				'bestRating'  => 5,
+				'worstRating' => 1,
+			);
+		}
+		$amounts = array();
+		if ( 'variable' === ( $data['productType'] ?? '' ) ) {
+			foreach ( $data['variations'] ?? array() as $variation ) {
+				if ( isset( $variation['price'] ) && is_numeric( $variation['price'] ) && (float) $variation['price'] > 0 ) {
+					$amounts[] = (float) $variation['price'];
+				}
+			}
+		}
+		$price = isset( $data['price'] ) && is_numeric( $data['price'] ) && (float) $data['price'] > 0
+			? (float) $data['price'] : null;
+		if ( null !== $price || $amounts ) {
+			$availability = 'onbackorder' === ( $data['stockStatus'] ?? '' )
+				? 'https://schema.org/BackOrder'
+				: ( ! empty( $data['inStock'] ) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' );
+			$offer = array(
 				'priceCurrency' => (string) ( $data['currency'] ?? funkycommerce_base_currency() ),
-				'availability'  => ! empty( $data['inStock'] ) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+				'availability'  => $availability,
 				'url'           => $canonical,
 			);
+			if ( count( $amounts ) > 1 && min( $amounts ) !== max( $amounts ) ) {
+				$offer['@type']      = 'AggregateOffer';
+				$offer['lowPrice']   = min( $amounts );
+				$offer['highPrice']  = max( $amounts );
+				$offer['offerCount'] = count( $amounts );
+			} else {
+				$offer['@type'] = 'Offer';
+				$offer['price'] = null !== $price ? $price : $amounts[0];
+			}
+			$schema['offers'] = $offer;
 		}
 		return $schema;
 	}
@@ -1481,11 +1535,11 @@ final class FunkyCommerce_Artifact_Renderer {
 			return $payload_json;
 		}
 
-		$head = '<title>' . esc_html( $seo['title'] ) . '</title>'
-			. '<meta name="description" content="' . esc_attr( $seo['description'] ) . '">'
-			. '<meta name="robots" content="' . esc_attr( $seo['robots'] ) . '">'
-			. '<link rel="canonical" href="' . esc_url( $seo['canonicalUrl'] ) . '">'
-			. '<script type="application/ld+json">' . $structured_json . '</script>';
+		$head = '<title data-storefront-seo>' . esc_html( $seo['title'] ) . '</title>'
+			. '<meta data-storefront-seo name="description" content="' . esc_attr( $seo['description'] ) . '">'
+			. '<meta data-storefront-seo name="robots" content="' . esc_attr( $seo['robots'] ) . '">'
+			. '<link data-storefront-seo rel="canonical" href="' . esc_url( $seo['canonicalUrl'] ) . '">'
+			. '<script data-storefront-seo type="application/ld+json">' . $structured_json . '</script>';
 		$css     = '' === $route_css ? '' : '<style data-storefront-artifact-css>' . str_ireplace( '</style', '<\/style', $route_css ) . '</style>';
 		$payload = '<script id="storefront-route-payload" type="application/json">' . $payload_json . '</script>';
 		$document = str_replace(

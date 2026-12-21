@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.76' );
+define( 'FUNKYCOMMERCE_HEADLESS_VERSION', '1.2.77' );
 
 /**
  * Whether Superfunky Pro is active and licensed.
@@ -135,6 +135,7 @@ require_once get_template_directory() . '/inc/headless-login.php';
 require_once get_template_directory() . '/inc/protected-content.php';
 require_once get_template_directory() . '/inc/notifications.php';
 require_once get_template_directory() . '/inc/checkout-context.php';
+require_once get_template_directory() . '/inc/shipping-estimates.php';
 require_once get_template_directory() . '/inc/community.php';
 require_once get_template_directory() . '/inc/avatar.php';
 require_once get_template_directory() . '/inc/registration-email-verification.php';
